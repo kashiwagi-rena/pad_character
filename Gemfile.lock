@@ -25,6 +25,7 @@ GEM
 PLATFORMS
   -darwin-21
   arm64-darwin-21
+  x86_64-linux
 
 DEPENDENCIES
   pad_character!
@@ -32,4 +33,4 @@ DEPENDENCIES
   rspec (~> 3.0)
 
 BUNDLED WITH
-   2.3.26
+  4.0.18
