@@ -136,6 +136,35 @@ RSpec.describe PadCharacter::EmojiCodec do
     end
   end
 
+  describe "UTF-8 以外の文字コードの入力" do
+    let(:encoded) { "こんにちは".to_pad_emoji }
+
+    it "バイナリ（ASCII-8BIT）として受け取ったエンコード結果もデコードできる" do
+      expect(described_class.decode(encoded.b)).to eq("こんにちは")
+    end
+
+    it "バイナリとして受け取った文字列も判定できる" do
+      expect(described_class.detect(encoded.b)).to eq(:emoji_code)
+      expect(described_class.detect("ab".to_pad.b)).to eq(:pad)
+    end
+
+    it "Shift_JIS の文字列を判定しても例外にならない" do
+      expect(described_class.detect("こんにちは".encode(Encoding::Shift_JIS))).to eq(:unknown)
+    end
+
+    it "UTF-16 のエンコード結果もデコードできる" do
+      expect(described_class.decode(encoded.encode(Encoding::UTF_16LE))).to eq("こんにちは")
+    end
+
+    it "不正なバイト列のバイナリをデコードすると PadCharacter::Error になる" do
+      expect { described_class.decode("\xF0\x9F\xA6".b) }.to raise_error(PadCharacter::Error, /不正な文字コード/)
+    end
+
+    it "不正なバイト列のバイナリを判定しても例外にならない" do
+      expect(described_class.detect("\xF0\x9F\xA6".b)).to eq(:unknown)
+    end
+  end
+
   describe "String への入口" do
     it "to_pad_emoji と from_pad_emoji で往復できる" do
       expect("こんにちは、Pad!".to_pad_emoji.from_pad_emoji).to eq("こんにちは、Pad!")

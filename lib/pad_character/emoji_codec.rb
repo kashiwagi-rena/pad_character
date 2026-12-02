@@ -64,13 +64,14 @@ module PadCharacter
     def decode(emoji_str)
       raise Error, "String を渡してください（#{emoji_str.class} が渡されました）" unless emoji_str.is_a?(String)
 
-      unless encoded?(emoji_str)
-        raise Error, "to_pad の出力は元に戻せません" if pad?(emoji_str)
+      utf8 = to_utf8(emoji_str)
+      unless utf8.start_with?(MARKER)
+        raise Error, "to_pad の出力は元に戻せません" if pad?(utf8)
 
         raise Error, "先頭に #{MARKER} がないため、EmojiCodec でエンコードされた文字列ではありません"
       end
 
-      nibbles = emoji_str.each_char.drop(1).map do |char|
+      nibbles = utf8.each_char.drop(1).map do |char|
         REVERSE_TABLE.fetch(char) { raise Error, "変換表にない文字が含まれています: #{char.inspect}" }
       end
       raise Error, "絵文字の数が不正です（途中で切れている可能性があります）" if nibbles.size.odd?
@@ -83,13 +84,17 @@ module PadCharacter
     end
 
     # EmojiCodec でエンコードされた文字列か（先頭が MARKER か）を返す。
+    # 文字コードの都合で判定できない入力は例外にせず false を返す。
     def encoded?(str)
-      str.is_a?(String) && str.start_with?(MARKER)
+      utf8 = utf8_or_nil(str)
+      !utf8.nil? && utf8.start_with?(MARKER)
     end
 
     # String#to_pad の出力（🐾 だけで構成された空でない文字列）かを返す。
+    # 文字コードの都合で判定できない入力は例外にせず false を返す。
     def pad?(str)
-      str.is_a?(String) && !str.empty? && str.each_char.all? { |char| char == TABLE[0] }
+      utf8 = utf8_or_nil(str)
+      !utf8.nil? && !utf8.empty? && utf8.each_char.all? { |char| char == TABLE[0] }
     end
 
     # 文字列の種類を判定する。
@@ -103,14 +108,28 @@ module PadCharacter
       :unknown
     end
 
+    # 入力を正しい UTF-8 の文字列にする。できなければ PadCharacter::Error を投げる。
     def to_utf8(str)
-      utf8 = str.encoding == Encoding::UTF_8 ? str : str.encode(Encoding::UTF_8)
-      raise Error, "不正な文字コードを含む文字列はエンコードできません" unless utf8.valid_encoding?
-
-      utf8
-    rescue EncodingError => e
-      raise Error, "UTF-8 に変換できない文字列です: #{e.message}"
+      utf8_or_nil(str) || raise(Error, "不正な文字コードを含む文字列、または UTF-8 に変換できない文字列です")
     end
-    private_class_method :to_utf8
+
+    # 入力を正しい UTF-8 の文字列にする。できなければ nil を返す（例外を外に漏らさない）。
+    #   UTF-8       … そのまま使う
+    #   ASCII-8BIT  … ファイルや通信から読んだバイト列とみなし、UTF-8 として解釈し直す
+    #   それ以外    … UTF-8 に変換する（Shift_JIS、UTF-16 など）
+    def utf8_or_nil(str)
+      return nil unless str.is_a?(String)
+
+      utf8 =
+        case str.encoding
+        when Encoding::UTF_8 then str
+        when Encoding::BINARY then str.dup.force_encoding(Encoding::UTF_8)
+        else str.encode(Encoding::UTF_8)
+        end
+      utf8.valid_encoding? ? utf8 : nil
+    rescue EncodingError
+      nil
+    end
+    private_class_method :to_utf8, :utf8_or_nil
   end
 end
