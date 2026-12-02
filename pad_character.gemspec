@@ -12,7 +12,7 @@ Gem::Specification.new do |spec|
   spec.description = "Provide a method that returns all characters as pad characters."
   spec.homepage = "https://github.com/kashiwagi-rena/pad_character"
   spec.license = "MIT"
-  spec.required_ruby_version = ">= 2.6.0"
+  spec.required_ruby_version = ">= 3.3.0"
 
   spec.metadata["allowed_push_host"] = "https://rubygems.org"
 
@@ -24,7 +24,7 @@ Gem::Specification.new do |spec|
   # The `git ls-files -z` loads the files in the RubyGem that have been added into git.
   spec.files = Dir.chdir(__dir__) do
     `git ls-files -z`.split("\x0").reject do |f|
-      (f == __FILE__) || f.match(%r{\A(?:(?:bin|test|spec|features)/|\.(?:git|travis|circleci)|appveyor)})
+      (f == __FILE__) || f.match(%r{\A(?:(?:bin|test|spec|features|vendor)/|\.(?:git|travis|circleci)|appveyor)})
     end
   end
   spec.bindir = "exe"
