@@ -27,6 +27,39 @@ Conversion is possible regardless of language, number, etc.
 => '🐾🐾🐾🐾'
 ```
 
+### 動物絵文字への変換と復元（v0.2.0〜）
+
+`to_pad_emoji` で文字列を動物絵文字に変換し、`from_pad_emoji` で元に戻せます。
+ひらがな・カタカナ・アルファベット・数字・漢字・記号・絵文字まで、どんな文字列でも元に戻せます。
+
+```
+"あ".to_pad_emoji
+=> "🦴🐸🐭🐼🐶🐼🐱"
+
+"🦴🐸🐭🐼🐶🐼🐱".from_pad_emoji
+=> "あ"
+```
+
+文字列を UTF-8 のバイト列にし、1バイトを2つの動物絵文字（16進数の1桁ずつ）で表します。
+日本語は1文字が3バイトなので、絵文字6個になります。
+
+| 値 | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | A | B | C | D | E | F |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 絵文字 | 🐾 | 🐶 | 🐱 | 🐭 | 🐹 | 🐰 | 🦊 | 🐻 | 🐼 | 🐨 | 🐯 | 🦁 | 🐮 | 🐷 | 🐸 | 🐵 |
+
+変換結果の先頭には必ず 🦴 が付きます。`to_pad` の出力（🐾 だけ）とはこれで区別できます。
+
+```
+PadCharacter::EmojiCodec.detect("あ".to_pad_emoji) # => :emoji_code（元に戻せる）
+PadCharacter::EmojiCodec.detect("あ".to_pad)       # => :pad（元に戻せない）
+PadCharacter::EmojiCodec.detect("こんにちは")      # => :unknown
+```
+
+変換表にない文字が混じっている、途中で切れているなど、元に戻せない文字列を `from_pad_emoji` に渡すと `PadCharacter::Error` が発生します。
+
+> **注意:** これは暗号化ではありません。変換表は公開されているので、誰でも元に戻せます。
+> パスワードや個人情報などを隠す目的には使わないでください。
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake spec` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.

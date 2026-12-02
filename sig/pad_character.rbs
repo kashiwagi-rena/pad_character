@@ -1,4 +1,24 @@
 module PadCharacter
   VERSION: String
-  # See the writing guide of rbs: https://github.com/ruby/rbs#guides
+
+  class Error < StandardError
+  end
+
+  module EmojiCodec
+    MARKER: String
+    TABLE: Array[String]
+    REVERSE_TABLE: Hash[String, Integer]
+
+    def self.encode: (String str) -> String
+    def self.decode: (String emoji_str) -> String
+    def self.encoded?: (untyped str) -> bool
+    def self.pad?: (untyped str) -> bool
+    def self.detect: (untyped str) -> (:emoji_code | :pad | :unknown)
+  end
+end
+
+class String
+  def to_pad: () -> String
+  def to_pad_emoji: () -> String
+  def from_pad_emoji: () -> String
 end
