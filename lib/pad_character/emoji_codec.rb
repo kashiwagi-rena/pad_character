@@ -83,11 +83,14 @@ module PadCharacter
       result
     end
 
-    # EmojiCodec でエンコードされた文字列か（先頭が MARKER か）を返す。
-    # 文字コードの都合で判定できない入力は例外にせず false を返す。
+    # decode で元に戻せる文字列かを返す。
+    # 先頭の MARKER だけでなく中身まで検証するため、"🦴が好き" のような文字列は false になる。
+    # 判定に失敗しても例外にはせず false を返す。
     def encoded?(str)
-      utf8 = utf8_or_nil(str)
-      !utf8.nil? && utf8.start_with?(MARKER)
+      decode(str)
+      true
+    rescue Error
+      false
     end
 
     # String#to_pad の出力（🐾 だけで構成された空でない文字列）かを返す。

@@ -94,6 +94,22 @@ RSpec.describe PadCharacter::EmojiCodec do
       expect(described_class.detect("あいう".to_pad)).to eq(:pad)
     end
 
+    it "空文字をエンコードした結果（🦴 だけ）も :emoji_code" do
+      expect(described_class.detect("".to_pad_emoji)).to eq(:emoji_code)
+    end
+
+    it "🦴 で始まっていても、元に戻せない文字列は :unknown" do
+      expect(described_class.detect("🦴が好き")).to eq(:unknown)        # 変換表にない文字
+      expect(described_class.detect("🦴🦊")).to eq(:unknown)            # 絵文字の数が奇数
+      expect(described_class.detect("あ".to_pad_emoji[0..4])).to eq(:unknown) # UTF-8 として不正
+    end
+
+    it ".encoded? は decode で元に戻せるときだけ true" do
+      expect(described_class.encoded?("あ".to_pad_emoji)).to be(true)
+      expect(described_class.encoded?("🦴が好き")).to be(false)
+      expect(described_class.encoded?(nil)).to be(false)
+    end
+
     it "それ以外は :unknown" do
       expect(described_class.detect("ふつうの文")).to eq(:unknown)
       expect(described_class.detect("🐶🐱")).to eq(:unknown)

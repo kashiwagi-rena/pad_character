@@ -53,7 +53,10 @@ Conversion is possible regardless of language, number, etc.
 PadCharacter::EmojiCodec.detect("あ".to_pad_emoji) # => :emoji_code（元に戻せる）
 PadCharacter::EmojiCodec.detect("あ".to_pad)       # => :pad（元に戻せない）
 PadCharacter::EmojiCodec.detect("こんにちは")      # => :unknown
+PadCharacter::EmojiCodec.detect("🦴が好き")        # => :unknown（🦴 で始まっていても元に戻せない）
 ```
+
+`detect` は先頭の 🦴 だけでなく中身まで確認し、実際に元に戻せるときだけ `:emoji_code` を返します。
 
 変換表にない文字が混じっている、途中で切れているなど、元に戻せない文字列を `from_pad_emoji` に渡すと `PadCharacter::Error` が発生します。
 
